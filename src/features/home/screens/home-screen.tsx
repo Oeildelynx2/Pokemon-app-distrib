@@ -8,6 +8,7 @@ import { AccountBar } from '../components/account-bar';
 import { Leaderboard } from '../components/leaderboard';
 import { MatchHistoryButton } from '../components/match-history-button';
 import { ShopButton } from '../components/shop-button';
+import { InstallAppButton } from '../components/install-app-button';
 import { CalendarButton, QuestsButton, RankedButton } from '../components/reward-buttons';
 import { MessagesPanel } from '../components/messages-panel';
 import { OnlinePlayers } from '../components/online-players';
@@ -82,6 +83,7 @@ export default function HomeScreen() {
         {!playersOnSide && <CalendarButton />}
         {!playersOnSide && <QuestsButton />}
         {!playersOnSide && <RankedButton />}
+        {!playersOnSide && <InstallAppButton />}
 
         <View style={styles.buttons}>
           <Pressable
@@ -162,6 +164,7 @@ export default function HomeScreen() {
             <CalendarButton />
             <QuestsButton />
             <RankedButton />
+            <InstallAppButton />
           </ScrollView>
         </View>
       )}
