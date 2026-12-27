@@ -4,7 +4,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { useOnline } from '@/features/online/online-context';
 
 import { fetchShop } from './api';
-import { CARD_SKINS } from './skins';
+import { CARD_SKINS, type CardSkin } from './skins';
 
 type SkinsContextValue = {
   /** cartes spéciales achetées (ids) */
@@ -55,8 +55,8 @@ export function useSkins() {
  */
 export type SkinOwner = 'me' | 1 | 2 | string[];
 
-/** Image spéciale de cette carte si son propriétaire l'a achetée (sinon null). */
-export function useCardSkinImage(cardId: string, owner: SkinOwner | undefined): unknown | null {
+/** Carte spéciale de cette carte si son propriétaire l'a achetée (sinon null). */
+export function useCardSkin(cardId: string, owner: SkinOwner | undefined): CardSkin | null {
   const { ownedSkins } = useSkins();
   const { room } = useOnline();
   if (owner === undefined) return null;
@@ -67,6 +67,10 @@ export function useCardSkinImage(cardId: string, owner: SkinOwner | undefined): 
   else if (room) skins = room.players[owner - 1]?.skins ?? [];
   else if (owner === 1) skins = ownedSkins;
 
-  const skin = CARD_SKINS.find((candidate) => candidate.cardId === cardId && skins.includes(candidate.id));
-  return skin?.image ?? null;
+  return CARD_SKINS.find((candidate) => candidate.cardId === cardId && skins.includes(candidate.id)) ?? null;
+}
+
+/** Image spéciale de cette carte si son propriétaire l'a achetée (sinon null). */
+export function useCardSkinImage(cardId: string, owner: SkinOwner | undefined): unknown | null {
+  return useCardSkin(cardId, owner)?.image ?? null;
 }

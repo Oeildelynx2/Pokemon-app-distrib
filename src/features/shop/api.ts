@@ -5,6 +5,8 @@ export type ShopState = {
   coins: number;
   /** Pokémon débloqués : kanto-001 … */
   collection: string[];
+  /** Dresseurs débloqués pour la scène du profil (pierre, ondine, sacha) */
+  trainers?: string[];
   canOpenPokeball: boolean;
   openedToday: boolean;
   /** Pokémon de base qu'il reste à débloquer */

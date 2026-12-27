@@ -276,7 +276,6 @@ const dragonPokemon = dragonChoice
             selectable={props.canSelectPlayerTarget(1)}
             onTargetPress={props.onTargetPress}
             onHandCardPress={props.onHandCardPress}
-            showSkins={props.localPlayer === undefined ? true : props.localPlayer === 1}
           />
         </View>
         {props.localPlayer === 1 && props.handSide && <View style={handSideStyle}>{props.handSide}</View>}
@@ -326,7 +325,11 @@ const dragonPokemon = dragonChoice
               />
             )}
             {props.selectedAttachedTool && (
-              <AttachedToolPreview card={props.selectedAttachedTool.card} />
+              <AttachedToolPreview
+                card={props.selectedAttachedTool.card}
+                // lignes A/B = joueur 1, C/D = joueur 2
+                skinOwner={'AB'.includes(props.selectedAttachedTool.cellName[0]) ? 1 : 2}
+              />
             )}
             {props.pendingKOEnergyMove && (
               <KOEnergyPrompt
@@ -519,7 +522,6 @@ onActivateTalent={props.onActivateTalent}
             selectable={props.canSelectPlayerTarget(2)}
             onTargetPress={props.onTargetPress}
             onHandCardPress={props.onHandCardPress}
-            showSkins={props.localPlayer === 2}
           />
         </View>
         {props.localPlayer === 2 && props.handSide && <View style={handSideStyle}>{props.handSide}</View>}

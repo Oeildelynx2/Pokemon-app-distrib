@@ -18,6 +18,8 @@ export type CardSkin = {
   /** booster où la carte peut sortir : 'sl' (Soleil et Lune) ou 'pocket' */
   booster: BoosterType;
   image: unknown;
+  /** Outils en or : le milieu de la carte (sans texte), affiché quand l'Outil est attaché */
+  frameImage?: unknown;
 };
 
 export type BoosterType = 'sl' | 'pocket';
@@ -27,7 +29,7 @@ export const CARD_SKINS: CardSkin[] = [
     id: 'margie-fullart',
     cardId: 'margie-001',
     name: 'Margie (Full Art)',
-    price: 200,
+    price: 0,
     booster: 'sl',
     image: require('../../../assets/images/skins/margie-fullart.png'),
   },
@@ -214,6 +216,7 @@ export const CARD_SKINS: CardSkin[] = [
     price: 200,
     booster: 'sl',
     image: require('../../../assets/images/skins/halteres-fullart.png'),
+    frameImage: require('../../../assets/images/skins/halteres-cadre.png'),
   },
   {
     id: 'bandeauchoix-fullart',
@@ -222,6 +225,7 @@ export const CARD_SKINS: CardSkin[] = [
     price: 200,
     booster: 'sl',
     image: require('../../../assets/images/skins/bandeau-choix-fullart.png'),
+    frameImage: require('../../../assets/images/skins/bandeau-choix-cadre.png'),
   },
   {
     id: 'cordesortie-fullart',
@@ -230,6 +234,7 @@ export const CARD_SKINS: CardSkin[] = [
     price: 200,
     booster: 'sl',
     image: require('../../../assets/images/skins/corde-sortie-fullart.png'),
+    frameImage: require('../../../assets/images/skins/corde-sortie-cadre.png'),
   },
   {
     id: 'superrappel-fullart',
@@ -238,6 +243,7 @@ export const CARD_SKINS: CardSkin[] = [
     price: 200,
     booster: 'sl',
     image: require('../../../assets/images/skins/super-rappel-fullart.png'),
+    frameImage: require('../../../assets/images/skins/super-rappel-cadre.png'),
   },
   {
     id: 'skateboard-fullart',
@@ -246,6 +252,7 @@ export const CARD_SKINS: CardSkin[] = [
     price: 200,
     booster: 'sl',
     image: require('../../../assets/images/skins/skateboard-evasion-fullart.png'),
+    frameImage: require('../../../assets/images/skins/skateboard-evasion-cadre.png'),
   },
   // ---- Booster Pocket : seulement dans les boosters (pas en vente) ----
   {

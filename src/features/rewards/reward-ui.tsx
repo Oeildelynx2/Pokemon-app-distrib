@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Modal, Pressable, Text, View } from 'react-native';
 
 import { KANTO_BY_ID } from '@/features/home/data/kanto-pokemon';
+import { findSceneItem, SCENE_TRAINERS } from '@/features/home/data/profile-scene';
 import { Coins } from '@/features/shop/coin';
 import { BOOSTER_INFO, CARD_SKIN_BY_ID } from '@/features/shop/skins';
 import { COLORS, FONTS } from '@/features/ui/theme';
@@ -126,6 +127,27 @@ export function RewardReveal({ result, onClose }: { result: RewardResult | null;
                   />
                   <Text style={styles.title}>{pokemon.name}</Text>
                   <Text style={styles.text}>Nouveau ! Disponible pour ta scène de profil.</Text>
+                </>
+              )}
+              {result.trainers && result.trainers.length > 0 && (
+                <>
+                  <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-end' }}>
+                    {result.trainers.map((id) => {
+                      const trainer = findSceneItem(SCENE_TRAINERS, id);
+                      return trainer ? (
+                        <Image
+                          key={id}
+                          source={trainer.image as never}
+                          style={{ height: 200, width: 200 * (trainer.ratio ?? 0.5) }}
+                          resizeMode="contain"
+                        />
+                      ) : null;
+                    })}
+                  </View>
+                  <Text style={styles.title}>
+                    {result.trainers.map((id) => findSceneItem(SCENE_TRAINERS, id)?.name ?? id).join(' et ')}
+                  </Text>
+                  <Text style={styles.text}>Nouveau dresseur pour ta scène de profil !</Text>
                 </>
               )}
               {!skin && !pokemon && result.coins ? (

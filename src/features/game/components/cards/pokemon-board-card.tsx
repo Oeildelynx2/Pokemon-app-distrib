@@ -11,12 +11,38 @@ import {
 } from '@/features/game/utils/card-labels';
 import { sharedStyles } from '@/features/game/styles/shared-styles';
 import { getTypeCardColors } from './card-colors';
+import { useCardSkin } from '@/features/shop/skins-context';
+import { SKIN_BOARD_LAYOUTS, type Zone } from '@/features/shop/skin-layouts';
 import { styles } from './pokemon-board-card.styles';
 
 type PokemonBoardCardProps = {
   pokemon: PokemonInPlay;
   onToolPress?: () => void;
 };
+
+/** Petite image de l'Outil attaché (le dessin de la version or si le joueur l'a débloquée). */
+function ToolThumbnail({ pokemon, onPress }: { pokemon: PokemonInPlay; onPress?: () => void }) {
+  const tool = pokemon.attachedTool;
+  const goldSkin = useCardSkin(tool?.id ?? '', pokemon.owner);
+  if (!tool) return null;
+  // version or : le milieu de la carte (le dessin), sinon la carte entière
+  const image = goldSkin ? (goldSkin.frameImage ?? goldSkin.image) : tool.artwork;
+  return (
+    <Pressable
+      style={styles.attachedToolThumbnail}
+      onPress={(event) => {
+        event.stopPropagation();
+        onPress?.();
+      }}
+    >
+      {image ? (
+        <Image source={image as never} style={styles.attachedToolThumbnailImage} resizeMode="cover" />
+      ) : (
+        <Text style={styles.attachedToolThumbnailFallback}>🛠</Text>
+      )}
+    </Pressable>
+  );
+}
 
 export function PokemonBoardCard({ pokemon, onToolPress }: PokemonBoardCardProps) {
   const effectiveMaxHp = getPokemonMaxHp(pokemon);
@@ -36,6 +62,62 @@ export function PokemonBoardCard({ pokemon, onToolPress }: PokemonBoardCardProps
     .filter(Boolean)
     .join(' ');
 
+  // Carte spéciale (full art) : l'image entière, avec les infos de la partie par-dessus
+  const skin = useCardSkin(pokemon.card.id, pokemon.owner);
+  const layout = skin ? SKIN_BOARD_LAYOUTS[skin.id] : undefined;
+  if (skin && layout) {
+    const zone = ([left, top, width, height]: Zone) => ({
+      position: 'absolute' as const,
+      left: `${left}%` as `${number}%`,
+      top: `${top}%` as `${number}%`,
+      width: `${width}%` as `${number}%`,
+      height: `${height}%` as `${number}%`,
+    });
+    return (
+      <View style={skinStyles.card}>
+        <Image source={skin.image as never} style={skinStyles.image} resizeMode="stretch" />
+
+        {/* Barre de PV, à la place des PV imprimés */}
+        <View style={[zone(layout.hp), skinStyles.hpBar]}>
+          <View style={[skinStyles.hpFill, { width: hpWidth }]} />
+          <Text style={skinStyles.hpText} numberOfLines={1}>
+            {pokemon.currentHp}/{effectiveMaxHp}
+          </Text>
+        </View>
+
+        {/* Énergies attachées : premier bandeau noir.
+            Chaque Énergie est entourée (blanc sur fond noir, noir sur fond clair) pour bien la voir. */}
+        <View style={[zone(layout.energies), skinStyles.energyRow]}>
+          {pokemon.energies.map((type, index) => (
+            <View
+              key={index}
+              style={[skinStyles.energyRing, { borderColor: layout.darkText ? '#000000' : '#FFFFFF' }]}
+            >
+              <Text style={skinStyles.energyIcon}>
+                <EnergySymbol type={type} />
+              </Text>
+            </View>
+          ))}
+        </View>
+
+        {/* Statuts (+ attaque faite, Invocation) : deuxième bandeau noir */}
+        <View style={[zone(layout.statuses), skinStyles.band]}>
+          <Text style={[skinStyles.bandText, layout.darkText && { color: '#222222' }]} numberOfLines={2}>
+            {pokemon.isInvocation ? '✨ ' : ''}
+            {statusIcons}
+            {pokemon.hasAttacked ? (
+              <Text style={[skinStyles.attacked, layout.darkText && { color: '#B00000' }]}>{statusIcons ? '  ' : ''}✓ Attaque faite</Text>
+            ) : null}
+          </Text>
+        </View>
+
+        {pokemon.attachedTool && (
+          <ToolThumbnail pokemon={pokemon} onPress={onToolPress} />
+        )}
+      </View>
+    );
+  }
+
   return (
     <View
       style={[
@@ -47,23 +129,7 @@ export function PokemonBoardCard({ pokemon, onToolPress }: PokemonBoardCardProps
       ]}
     >
       {pokemon.attachedTool && (
-        <Pressable
-          style={styles.attachedToolThumbnail}
-          onPress={(event) => {
-            event.stopPropagation();
-            onToolPress?.();
-          }}
-        >
-          {pokemon.attachedTool.artwork ? (
-            <Image
-              source={pokemon.attachedTool.artwork}
-              style={styles.attachedToolThumbnailImage}
-              resizeMode="cover"
-            />
-          ) : (
-            <Text style={styles.attachedToolThumbnailFallback}>🛠</Text>
-          )}
-        </Pressable>
+        <ToolThumbnail pokemon={pokemon} onPress={onToolPress} />
       )}
 
       <View style={[sharedStyles.miniCardHeader, { backgroundColor: colors.header }]}>
@@ -170,3 +236,53 @@ export function PokemonBoardCard({ pokemon, onToolPress }: PokemonBoardCardProps
     </View>
   );
 }
+
+// Tailles de la carte spéciale sur le plateau (à modifier ici)
+const ENERGY_SIZE = 11;
+const skinStyles = {
+  card: {
+    width: '100%' as const,
+    height: '100%' as const,
+    borderRadius: 14,
+    overflow: 'hidden' as const,
+    position: 'relative' as const,
+  },
+  image: { width: '100%' as const, height: '100%' as const },
+  hpBar: {
+    backgroundColor: '#555555',
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#FFFFFF',
+    overflow: 'hidden' as const,
+    justifyContent: 'center' as const,
+  },
+  hpFill: { position: 'absolute' as const, left: 0, top: 0, bottom: 0, backgroundColor: '#39A845' },
+  hpText: {
+    color: '#FFFFFF',
+    fontSize: 8,
+    fontWeight: 'bold' as const,
+    textAlign: 'center' as const,
+    textShadowColor: '#000000',
+    textShadowRadius: 2,
+  },
+  band: { justifyContent: 'center' as const, alignItems: 'center' as const },
+  energyRow: {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    justifyContent: 'center' as const,
+    alignItems: 'center' as const,
+    gap: 2,
+  },
+  // contour autour de chaque Énergie
+  energyRing: {
+    width: ENERGY_SIZE,
+    height: ENERGY_SIZE,
+    borderRadius: ENERGY_SIZE / 2,
+    borderWidth: 1,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  energyIcon: { fontSize: ENERGY_SIZE - 3, lineHeight: ENERGY_SIZE - 2, textAlign: 'center' as const },
+  bandText: { color: '#FFFFFF', fontSize: 7, fontWeight: 'bold' as const, textAlign: 'center' as const },
+  attacked: { color: '#FF8A8A', fontSize: 6, fontWeight: 'bold' as const },
+};

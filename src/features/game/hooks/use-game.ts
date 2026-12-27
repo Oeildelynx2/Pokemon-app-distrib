@@ -25,6 +25,11 @@ import {
   isEffectInProgress,
   isOnlyAttackAfterCoinPending,
 } from '@/features/game/rules/effect-lock';
+import {
+  getAttackOrderArrows,
+  getRemainingTurnActions,
+  type TurnActionsContext,
+} from '@/features/game/rules/turn-actions';
 
 
 /**
@@ -281,6 +286,19 @@ if (
     };
   }
 
+  // Flèches bleues de l'ordre d'attaque + ce qu'il reste à faire avant Fin du tour.
+  const turnActionsContext: TurnActionsContext = {
+    ...state,
+    getBaseAttackBlocker: movement.getBaseAttackBlocker,
+    playerCanSwitchHorizontally: movement.playerCanSwitchHorizontally,
+    scriptTrainerHasTarget: scripts.scriptTrainerHasTarget,
+  };
+  const inBattle = setup.setupPhase === 'battle' && !state.gameOver;
+  const attackOrderArrows = inBattle ? getAttackOrderArrows(turnActionsContext) : {};
+  const remainingTurnActions = inBattle
+    ? getRemainingTurnActions(turnActionsContext)
+    : { canAttack: false, canPlayTrainer: false };
+
   const effectGuards = {
     handleHandCardPress: locked(selection.handleHandCardPress),
     handleEndTurn: locked(screenActions.handleEndTurn),
@@ -323,6 +341,8 @@ if (
     effectInProgress,
     canCancelEffect,
     cancelEffect,
+    attackOrderArrows,
+    remainingTurnActions,
     // Code des cartes : clic sur un joueur pendant un choix de cible.
     handlePlayerTargetPress: (player: Player) => {
       if (scripts.handleScriptPlayerPress(player)) return;

@@ -1,5 +1,7 @@
 import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { findSceneItem, SCENE_TRAINERS } from '@/features/home/data/profile-scene';
+
 import { Coins } from '@/features/shop/coin';
 import { BOOSTER_INFO, type BoosterType } from '@/features/shop/skins';
 import { COLORS, FONTS } from '@/features/ui/theme';
@@ -13,10 +15,12 @@ import { timeUntil, useRewards } from './use-rewards';
 // - du jour (renouvelées à 8 h) : 5 pièces chacune
 // - sur 3 jours : participer à un combat en ligne → 20 pièces
 // - du mois : gagner 5 combats en ligne → un booster au choix
+// - spéciales (une seule fois) : débloquent des dresseurs pour la scène du profil
 // (Les quêtes sont réglées dans server/rewards.js.)
 // =====================================================================
 
 const BOOSTER_CHOICE_HEIGHT = 130;
+const TRAINER_HEIGHT = 70;
 
 export default function QuestsScreen() {
   const { state, error, busy, claim, reveal, closeReveal } = useRewards();
@@ -34,6 +38,7 @@ export default function QuestsScreen() {
   }
 
   const { daily, threeDay, monthly } = state.quests;
+  const special = state.quests.special ?? [];
 
   function claimButton(quest: Quest) {
     if (quest.claimed) return <Text style={screenStyles.done}>✔ Récupéré</Text>;
@@ -146,6 +151,58 @@ export default function QuestsScreen() {
             })}
           </View>
         </View>
+
+        {/* ---------------- SPÉCIALES ---------------- */}
+        {special.length > 0 && (
+          <View style={screenStyles.panel}>
+            <Text style={screenStyles.panelTitle}>Quêtes spéciales</Text>
+            {special.map((quest: Quest) => (
+              <View key={quest.id} style={screenStyles.row}>
+                <Text style={styles.check}>{quest.done ? '✅' : '⬜'}</Text>
+                <View style={{ flex: 1, gap: 6 }}>
+                  <Text style={screenStyles.rowTitle}>{quest.title}</Text>
+                  {(quest.target ?? 1) > 1 && (
+                    <>
+                      <View style={styles.progressBar}>
+                        <View
+                          style={[
+                            styles.progressFill,
+                            { width: `${(100 * (quest.progress ?? 0)) / (quest.target ?? 1)}%` as `${number}%` },
+                          ]}
+                        />
+                      </View>
+                      <Text style={screenStyles.small}>
+                        {quest.progress ?? 0} / {quest.target} Pokémon
+                      </Text>
+                    </>
+                  )}
+                  <Text style={screenStyles.small}>
+                    Débloque {(quest.trainers ?? []).map((id) => findSceneItem(SCENE_TRAINERS, id)?.name ?? id).join(' et ')}{' '}
+                    pour ta scène de profil
+                  </Text>
+                </View>
+                <View style={styles.trainerRow}>
+                  {(quest.trainers ?? []).map((id) => {
+                    const trainer = findSceneItem(SCENE_TRAINERS, id);
+                    return trainer ? (
+                      <Image
+                        key={id}
+                        source={trainer.image as never}
+                        style={{
+                          height: TRAINER_HEIGHT,
+                          width: TRAINER_HEIGHT * (trainer.ratio ?? 0.5),
+                          opacity: quest.claimed ? 1 : 0.85,
+                        }}
+                        resizeMode="contain"
+                      />
+                    ) : null;
+                  })}
+                </View>
+                {claimButton(quest)}
+              </View>
+            ))}
+          </View>
+        )}
       </ScrollView>
 
       <RewardReveal result={reveal} onClose={closeReveal} />
@@ -184,5 +241,6 @@ const styles = {
     borderColor: COLORS.border,
     backgroundColor: 'rgba(255,255,255,0.06)',
   },
+  trainerRow: { flexDirection: 'row' as const, alignItems: 'flex-end' as const, gap: 4 },
   boosterName: { color: COLORS.text, fontFamily: FONTS.button, fontSize: 14 },
 };

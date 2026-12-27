@@ -10,7 +10,8 @@
 
 import { KANTO_POKEMON } from './kanto-pokemon';
 
-export type SceneItem = { id: string; name: string; image: unknown; ratio?: number };
+// locked : à débloquer avec une quête (voir server/rewards.js et server/shop.js LOCKED_TRAINERS)
+export type SceneItem = { id: string; name: string; image: unknown; ratio?: number; locked?: boolean };
 
 export const SCENE_BACKGROUNDS: SceneItem[] = [
   {
@@ -23,6 +24,28 @@ export const SCENE_BACKGROUNDS: SceneItem[] = [
 
 export const SCENE_TRAINERS: SceneItem[] = [
   { id: 'red', name: 'Red', image: require('../../../../assets/images/profil/dresseur-red.png'), ratio: 312 / 632 },
+  // Débloqués avec les quêtes spéciales
+  {
+    id: 'pierre',
+    name: 'Pierre',
+    image: require('../../../../assets/images/profil/dresseur-pierre.png'),
+    ratio: 243 / 632,
+    locked: true,
+  },
+  {
+    id: 'ondine',
+    name: 'Ondine',
+    image: require('../../../../assets/images/profil/dresseur-ondine.png'),
+    ratio: 432 / 632,
+    locked: true,
+  },
+  {
+    id: 'sacha',
+    name: 'Sacha',
+    image: require('../../../../assets/images/profil/dresseur-sacha.png'),
+    ratio: 281 / 632,
+    locked: true,
+  },
 ];
 
 export const SCENE_POKEMON: SceneItem[] = [

@@ -8,3 +8,5 @@ expo-env.d.ts
 
 .expo/dev/logs/start.log
 .expo/types/router.d.ts
+dist
+.claude

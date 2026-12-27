@@ -104,6 +104,19 @@ async function getSkinIds(pool, playerId) {
 }
 
 /** Le joueur possède-t-il ce Pokémon de la scène ? (les images de base restent libres) */
+/** Dresseurs de la scène du profil à débloquer (avec les quêtes spéciales, voir rewards.js). */
+const LOCKED_TRAINERS = ['pierre', 'ondine', 'sacha'];
+const TRAINER_PREFIX = 'trainer:';
+
+async function ownsSceneTrainer(pool, playerId, trainerId) {
+  if (!LOCKED_TRAINERS.includes(trainerId)) return true;
+  const [rows] = await pool.execute(
+    'SELECT 1 FROM player_collection WHERE player_id = ? AND pokemon_id = ?',
+    [playerId, TRAINER_PREFIX + trainerId]
+  );
+  return rows.length > 0;
+}
+
 async function ownsScenePokemon(pool, playerId, sceneId) {
   if (numberFromId(sceneId) === null) return true;
   const [rows] = await pool.execute(
@@ -120,7 +133,9 @@ async function shopState(pool, playerId) {
   const row = players[0] || {};
   const all = await getCollection(pool, playerId);
   // la table garde aussi les cartes spéciales (« skin:… ») : on les sépare
-  const collection = all.filter((id) => !id.startsWith(SKIN_PREFIX));
+  // … et les dresseurs débloqués (« trainer:… »)
+  const collection = all.filter((id) => !id.startsWith(SKIN_PREFIX) && !id.startsWith(TRAINER_PREFIX));
+  const trainers = all.filter((id) => id.startsWith(TRAINER_PREFIX)).map((id) => id.slice(TRAINER_PREFIX.length));
   const skins = all.filter((id) => id.startsWith(SKIN_PREFIX)).map((id) => id.slice(SKIN_PREFIX.length));
   const owned = new Set(collection);
   const remainingBase = BASE_NUMBERS.filter((number) => !owned.has(kantoId(number))).length;
@@ -128,6 +143,7 @@ async function shopState(pool, playerId) {
   return {
     coins: row.coins ?? 0,
     collection,
+    trainers,
     canOpenPokeball: !openedToday && remainingBase > 0,
     openedToday,
     remainingBase,
@@ -354,6 +370,8 @@ module.exports = {
   ensureShopTables,
   registerShopRoutes,
   ownsScenePokemon,
+  ownsSceneTrainer,
+  TRAINER_PREFIX,
   getSkinIds,
   shopState,
   drawBase,

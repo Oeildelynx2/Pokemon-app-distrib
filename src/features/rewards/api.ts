@@ -13,6 +13,8 @@ export type RewardResult = {
   booster?: BoosterType;
   /** carte spéciale sortie du booster */
   skinId?: string;
+  /** dresseurs débloqués pour la scène du profil */
+  trainers?: string[];
 };
 
 export type CalendarDay = {
@@ -33,6 +35,8 @@ export type Quest = {
   endsAt?: number;
   progress?: number;
   target?: number;
+  /** quêtes spéciales : dresseurs débloqués */
+  trainers?: string[];
 };
 
 export type RankedTier = { elo: number; coins: number; reached: boolean; claimed: boolean };
@@ -49,7 +53,7 @@ export type RewardsState = {
     open: boolean;
     days: CalendarDay[];
   };
-  quests: { daily: Quest[]; threeDay: Quest; monthly: Quest };
+  quests: { daily: Quest[]; threeDay: Quest; monthly: Quest; special?: Quest[] };
   ranked: { elo: number; best: number; tiers: RankedTier[] };
   result?: RewardResult;
 };

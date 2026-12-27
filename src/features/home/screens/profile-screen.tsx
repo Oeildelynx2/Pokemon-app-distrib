@@ -355,13 +355,20 @@ function SceneEditor({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   // Pokémon débloqués dans la boutique (les autres ne sont pas proposés)
   const [collection, setCollection] = useState<string[]>([]);
+  // Dresseurs débloqués avec les quêtes spéciales
+  const [unlockedTrainers, setUnlockedTrainers] = useState<string[]>([]);
 
   useEffect(() => {
     if (!token) return;
     fetchShop(token)
-      .then((shop) => setCollection(shop.collection))
+      .then((shop) => {
+        setCollection(shop.collection);
+        setUnlockedTrainers(shop.trainers ?? []);
+      })
       .catch(() => {});
   }, [token]);
+
+  const sceneTrainers = SCENE_TRAINERS.filter((item) => !item.locked || unlockedTrainers.includes(item.id));
 
   const scenePokemon = SCENE_POKEMON.filter(
     (item) => !KANTO_BY_ID.has(item.id) || collection.includes(item.id)
@@ -426,7 +433,7 @@ function SceneEditor({ onClose }: { onClose: () => void }) {
         <ProfileScene scene={scene} />
       </View>
       {picker('Fond', SCENE_BACKGROUNDS, 'background', false)}
-      {picker('Dresseur', SCENE_TRAINERS, 'trainer', true)}
+      {picker('Dresseur', sceneTrainers, 'trainer', true)}
       {picker('Pokémon', scenePokemon, 'pokemon', true)}
     </ScrollView>
   );

@@ -12,8 +12,8 @@
  */
 const crypto = require('crypto');
 const { SKINS, SKIN_PREFIX } = require('./skins');
-const { shopState, drawBase, pokeballDay, nextPokeballAt } = require('./shop');
-const { kantoId } = require('./kanto');
+const { shopState, drawBase, pokeballDay, nextPokeballAt, TRAINER_PREFIX } = require('./shop');
+const { KANTO, kantoId } = require('./kanto');
 
 const TIME_ZONE = 'Europe/Paris';
 const RESET_HOUR = 8;
@@ -50,6 +50,15 @@ const DAILY_QUESTS = [
 ];
 const THREE_DAY_QUEST = { id: 'three-day-battle', title: 'Participer à un combat en ligne', coins: 20 };
 const MONTHLY_QUEST = { id: 'monthly-wins', title: 'Gagner 5 combats en ligne', target: 5 };
+
+/**
+ * Quêtes spéciales (une seule fois par compte) : débloquent des dresseurs pour la scène du profil.
+ * count : combien de Pokémon de Kanto il faut avoir (ids : liste précise, sinon tous).
+ */
+const SPECIAL_QUESTS = [
+  { id: 'special-pokedex', title: 'Compléter le Pokédex', target: KANTO.length, trainers: ['pierre', 'ondine'] },
+  { id: 'special-pikachu', title: 'Débloquer Pikachu', target: 1, pokemon: [kantoId(25)], trainers: ['sacha'] },
+];
 
 /** Classé : récompense quand le joueur passe un palier d'ELO (une seule fois par palier). */
 const RANKED_TIERS = [
@@ -189,6 +198,16 @@ async function giveReward(connection, playerId, reward) {
     return { pokeball: true, pokemonId: kantoId(number) };
   }
 
+  if (reward.trainers) {
+    for (const trainer of reward.trainers) {
+      await connection.execute('INSERT IGNORE INTO player_collection (player_id, pokemon_id) VALUES (?, ?)', [
+        playerId,
+        TRAINER_PREFIX + trainer,
+      ]);
+    }
+    return { trainers: reward.trainers };
+  }
+
   if (reward.booster) {
     const ownedSkins = new Set(
       [...owned].filter((id) => id.startsWith(SKIN_PREFIX)).map((id) => id.slice(SKIN_PREFIX.length))
@@ -293,6 +312,25 @@ async function rewardsState(pool, playerId) {
     endsAt: dayStart(nextMonthStartDay(today)),
   };
 
+  // --- Quêtes spéciales ---
+  const [collectionRows] = await pool.execute(
+    "SELECT pokemon_id FROM player_collection WHERE player_id = ? AND pokemon_id LIKE 'kanto-%'",
+    [playerId]
+  );
+  const ownedKanto = new Set(collectionRows.map((row) => row.pokemon_id));
+  const special = SPECIAL_QUESTS.map((quest) => {
+    const count = quest.pokemon ? quest.pokemon.filter((id) => ownedKanto.has(id)).length : ownedKanto.size;
+    return {
+      id: quest.id,
+      title: quest.title,
+      target: quest.target,
+      progress: Math.min(count, quest.target),
+      done: count >= quest.target,
+      claimed: claimed.has(`q:${quest.id}`),
+      trainers: quest.trainers,
+    };
+  });
+
   // --- Classé ---
   const best = Math.max(player.elo ?? 0, player.elo_record ?? 0);
   const ranked = {
@@ -309,7 +347,7 @@ async function rewardsState(pool, playerId) {
     now,
     nextResetAt: nextPokeballAt(),
     calendar,
-    quests: { daily, threeDay, monthly },
+    quests: { daily, threeDay, monthly, special },
     ranked,
   };
 }
@@ -396,6 +434,12 @@ function registerRewardRoutes(app, pool, requireAuth) {
         const quest = state.quests.threeDay;
         return claim(req, res, next, `q:${quest.id}:${threeDayStart(today)}`, { coins: quest.coins }, async () =>
           quest.done ? null : 'Quête pas encore terminée.'
+        );
+      }
+      const special = state.quests.special.find((quest) => quest.id === questId);
+      if (special) {
+        return claim(req, res, next, `q:${special.id}`, { trainers: special.trainers }, async () =>
+          special.done ? null : 'Quête pas encore terminée.'
         );
       }
       if (questId === MONTHLY_QUEST.id) {

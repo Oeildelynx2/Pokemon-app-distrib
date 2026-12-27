@@ -34,7 +34,7 @@ const cors = require('cors');
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const mysql = require('mysql2/promise');
-const { ensureShopTables, registerShopRoutes, ownsScenePokemon, getSkinIds } = require('./shop');
+const { ensureShopTables, registerShopRoutes, ownsScenePokemon, ownsSceneTrainer, getSkinIds } = require('./shop');
 const { ensureRewardTables, registerRewardRoutes } = require('./rewards');
 const { attachRealtime } = require('./realtime');
 const { computeElo, STARTING_ELO, MAX_DAMAGE_DIFF } = require('./elo');
@@ -437,6 +437,11 @@ app.post('/api/profile', requireAuth, async (req, res, next) => {
       const scenePokemon = /&pokemon=([a-z0-9-]+)$/.exec(scene)?.[1];
       if (scenePokemon && !(await ownsScenePokemon(pool, req.player.id, scenePokemon))) {
         return res.status(400).json({ error: "Tu n'as pas encore débloqué ce Pokémon." });
+      }
+      // Dresseurs à débloquer (Pierre, Ondine, Sacha) : il faut avoir fait la quête
+      const sceneTrainer = /&trainer=([a-z0-9-]+)&/.exec(scene)?.[1];
+      if (sceneTrainer && !(await ownsSceneTrainer(pool, req.player.id, sceneTrainer))) {
+        return res.status(400).json({ error: "Tu n'as pas encore débloqué ce dresseur." });
       }
       columns.push('profile_scene = ?');
       values.push(scene);

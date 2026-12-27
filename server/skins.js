@@ -22,7 +22,7 @@ const SKINS = [
   { id: 'lougaroc-diurne-gx-fullart', cardId: 'lougarocgx-001', name: 'Lougaroc GX Diurne (Full Art)', price: 200, booster: 'sl' },
   { id: 'marshadow-gx-fullart', cardId: 'marshadowgx-001', name: 'Marshadow GX (Full Art)', price: 200, booster: 'sl' },
   { id: 'grotadmorv-gx-fullart', cardId: 'grotadmorvdalolagx-001', name: 'Grotadmorv d\'Alola GX (Full Art)', price: 200, booster: 'sl' },
-  { id: 'darkrai-gx-fullart', cardId: 'darkraigx-001', name: 'Darkrai GX (Full Art)', price: 200, booster: 'sl' },
+  { id: 'darkrai-gx-fullart', cardId: 'darkraigx-001', name: 'Darkrai GX (Full Art)', price: 0, booster: 'sl' },
   { id: 'boumata-gx-fullart', cardId: 'boumatagx-001', name: 'Boumata GX (Full Art)', price: 200, booster: 'sl' },
   { id: 'feunard-alola-gx-fullart', cardId: 'feunarddalolagx-001', name: 'Feunard d\'Alola GX (Full Art)', price: 200, booster: 'sl' },
   { id: 'lucanon-gx-fullart', cardId: 'lucanongx-001', name: 'Lucanon GX (Full Art)', price: 200, booster: 'sl' },
@@ -35,7 +35,7 @@ const SKINS = [
   { id: 'bandeauchoix-fullart', cardId: 'bandeauchoix-001', name: 'Bandeau Choix (Gold)', price: 200, booster: 'sl' },
   { id: 'cordesortie-fullart', cardId: 'corde_sortie-001', name: 'Corde Sortie (Gold)', price: 200, booster: 'sl' },
   { id: 'superrappel-fullart', cardId: 'rappel-002', name: 'Super Rappel (Gold)', price: 200, booster: 'sl' },
-  { id: 'skateboard-fullart', cardId: 'skateboard-001', name: 'Skateboard Évasion (Gold)', price: 200, booster: 'sl' },
+  { id: 'skateboard-fullart', cardId: 'skateboard-001', name: 'Skateboard Évasion (Gold)', price: 0, booster: 'sl' },
   // ---- Booster Pocket : seulement dans les boosters (pas en vente) ----
   { id: 'giovanni-pocket', cardId: 'giovannitcg-001', name: 'Giovanni (Pocket)', price: null, booster: 'pocket' },
   { id: 'morgane-pocket', cardId: 'morganetcg-001', name: 'Morgane (Pocket)', price: null, booster: 'pocket' },
