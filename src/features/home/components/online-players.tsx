@@ -4,16 +4,19 @@ import { useAuth } from '@/features/auth/auth-context';
 import { useOnline } from '@/features/online/online-context';
 import { COLORS, FONTS } from '@/features/ui/theme';
 
+import { compactBox, useCompactPanels } from '../compact-panels';
+
 /** Liste des joueurs connectés au serveur (menu d'accueil). */
 export function OnlinePlayers() {
   const { player } = useAuth();
   const { onlinePlayers, presenceStatus } = useOnline();
+  const compact = useCompactPanels();
 
   // Pas connecté à un compte : rien à afficher.
   if (!player) return null;
 
   return (
-    <View style={styles.box}>
+    <View style={[styles.box, compact && compactBox]}>
       <Text style={styles.title}>
         🟢 Joueurs connectés{onlinePlayers ? ` (${onlinePlayers.length})` : ''}
       </Text>

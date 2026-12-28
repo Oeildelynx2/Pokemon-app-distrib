@@ -6,6 +6,7 @@ export const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
+    overflow: 'hidden',
   },
   content: {
     flex: 1,
@@ -80,6 +81,39 @@ export const styles = StyleSheet.create({
   },
   onlineButtonPressed: {
     opacity: 0.7,
+  },
+  // ---- Téléphone en vertical (deux colonnes) ----
+  portraitContent: {
+    paddingHorizontal: 10,
+    paddingTop: 12,
+    paddingBottom: 24,
+    gap: 14,
+  },
+  portraitColumns: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  portraitColumn: {
+    flex: 1,
+    minWidth: 0,
+    gap: 10,
+  },
+  compactButtons: {
+    alignItems: 'stretch',
+    gap: 10,
+  },
+  compactButton: {
+    minWidth: 0,
+    paddingHorizontal: 8,
+    paddingVertical: 10,
+  },
+  compactPlayText: {
+    fontSize: 24,
+  },
+  compactOnlineText: {
+    fontSize: 16,
+    letterSpacing: 0,
   },
   onlineText: {
     fontFamily: FONTS.button,

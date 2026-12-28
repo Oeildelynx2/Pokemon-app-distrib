@@ -4,26 +4,35 @@ import { useAuth } from '@/features/auth/auth-context';
 import { useMessages } from '@/features/messages/messages-context';
 import { COLORS, FONTS } from '@/features/ui/theme';
 
+import { compactBox, useCompactPanels } from '../compact-panels';
+
 /** Panneau « Messagerie » (menu d'accueil, à gauche avec les joueurs connectés). */
 export function MessagesPanel() {
   const { player } = useAuth();
   const { openChat, unreadTotal } = useMessages();
+  const compact = useCompactPanels();
 
   // Pas connecté à un compte : pas de messagerie.
   if (!player) return null;
 
   return (
     <Pressable
-      style={({ pressed }: { pressed: boolean }) => [styles.box, pressed && styles.pressed]}
+      style={({ pressed }: { pressed: boolean }) => [styles.box, compact && compactBox, pressed && styles.pressed]}
       onPress={() => openChat()}
       accessibilityRole="button"
     >
-      <Text style={styles.title}>💬 Messagerie</Text>
-      <Text style={unreadTotal > 0 ? styles.unread : styles.text}>
-        {unreadTotal > 0
-          ? `${unreadTotal} message${unreadTotal > 1 ? 's' : ''} non lu${unreadTotal > 1 ? 's' : ''}`
-          : 'Tes conversations'}
+      <Text style={styles.title}>
+        💬 Messagerie
+        {/* compact : pas de description, le nombre de messages non lus va dans le titre */}
+        {compact && unreadTotal > 0 ? <Text style={styles.unread}> ({unreadTotal})</Text> : null}
       </Text>
+      {!compact && (
+        <Text style={unreadTotal > 0 ? styles.unread : styles.text}>
+          {unreadTotal > 0
+            ? `${unreadTotal} message${unreadTotal > 1 ? 's' : ''} non lu${unreadTotal > 1 ? 's' : ''}`
+            : 'Tes conversations'}
+        </Text>
+      )}
     </Pressable>
   );
 }

@@ -3,6 +3,8 @@ import { Modal, Platform, Pressable, Text, View } from 'react-native';
 
 import { COLORS, FONTS } from '@/features/ui/theme';
 
+import { compactBox, useCompactPanels } from '../compact-panels';
+
 // =====================================================================
 // BOUTON « INSTALLER L'APPLI » (site web seulement)
 // - Android / PC (Chrome, Edge) : ouvre directement la fenêtre d'installation.
@@ -46,6 +48,7 @@ export function InstallAppButton() {
   const [, refresh] = useState(0);
   const [helpOpen, setHelpOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const compact = useCompactPanels();
 
   useEffect(() => {
     setMounted(true);
@@ -77,7 +80,7 @@ export function InstallAppButton() {
   return (
     <>
       <Pressable
-        style={({ pressed }: { pressed: boolean }) => [styles.box, pressed && styles.pressed]}
+        style={({ pressed }: { pressed: boolean }) => [styles.box, compact && compactBox, pressed && styles.pressed]}
         onPress={install}
         accessibilityRole="button"
       >
@@ -85,7 +88,7 @@ export function InstallAppButton() {
           <Text style={styles.icon}>📲</Text>
           <Text style={styles.title}>Installer l'appli</Text>
         </View>
-        <Text style={styles.text}>Le jeu sur ton écran d'accueil</Text>
+        {!compact && <Text style={styles.text}>Le jeu sur ton écran d'accueil</Text>}
       </Pressable>
 
       <Modal transparent animationType="fade" visible={helpOpen} onRequestClose={() => setHelpOpen(false)}>

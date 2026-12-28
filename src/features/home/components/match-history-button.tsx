@@ -4,22 +4,25 @@ import { Pressable, Text } from 'react-native';
 import { useAuth } from '@/features/auth/auth-context';
 import { COLORS, FONTS } from '@/features/ui/theme';
 
+import { compactBox, useCompactPanels } from '../compact-panels';
+
 /** Panneau « Journal de combat » (menu d'accueil, sous les joueurs connectés). */
 export function MatchHistoryButton() {
   const router = useRouter();
   const { player } = useAuth();
+  const compact = useCompactPanels();
 
   // Pas connecté à un compte : pas de journal.
   if (!player) return null;
 
   return (
     <Pressable
-      style={({ pressed }: { pressed: boolean }) => [styles.box, pressed && styles.pressed]}
+      style={({ pressed }: { pressed: boolean }) => [styles.box, compact && compactBox, pressed && styles.pressed]}
       onPress={() => router.push('/journal')}
       accessibilityRole="button"
     >
       <Text style={styles.title}>📜 Journal de combat</Text>
-      <Text style={styles.text}>Tes derniers combats en ligne</Text>
+      {!compact && <Text style={styles.text}>Tes derniers combats en ligne</Text>}
     </Pressable>
   );
 }

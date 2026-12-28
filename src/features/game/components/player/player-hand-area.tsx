@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { PlayerTargetCard } from '@/features/game/components/cards/player-target-card';
 import { PokemonHandCard } from '@/features/game/components/cards/pokemon-hand-card';
@@ -13,6 +13,9 @@ import type {
 } from '@/features/game/types';
 import { sharedStyles } from '@/features/game/styles/shared-styles';
 import { styles } from './player-hand-area.styles';
+
+/** Téléphone (vertical ou horizontal) : le plus petit côté de l'écran est sous cette taille. */
+const PHONE_MAX_SIZE = 600;
 
 type PlayerHandAreaProps = {
   player: Player;
@@ -41,15 +44,24 @@ export function PlayerHandArea({
   onTargetPress,
   onHandCardPress,
 }: PlayerHandAreaProps) {
+  const { width, height } = useWindowDimensions();
+  // Sur téléphone, la carte du joueur est la première carte de la main :
+  // elle défile avec les autres cartes. Elle sert toujours de cible, mais on ne peut pas la poser.
+  const playerInHand = Math.min(width, height) < PHONE_MAX_SIZE;
+
+  const playerCard = (
+    <PlayerTargetCard
+      player={player}
+      damage={damage}
+      status={status}
+      onPress={() => onTargetPress(player)}
+      selectable={selectable}
+    />
+  );
+
   return (
     <View style={styles.playerHandRow}>
-      <PlayerTargetCard
-        player={player}
-        damage={damage}
-        status={status}
-        onPress={() => onTargetPress(player)}
-        selectable={selectable}
-      />
+      {!playerInHand && playerCard}
 
       <View style={styles.playerHandContent}>
         <Text style={sharedStyles.handTitle}>Main du joueur {player}</Text>
@@ -59,6 +71,7 @@ export function PlayerHandArea({
           contentContainerStyle={styles.hand}
           style={styles.handScroll}
         >
+          {playerInHand && playerCard}
           {hand.length > 0 ? (
             hand.map((card) =>
               isPokemonCard(card) ? (

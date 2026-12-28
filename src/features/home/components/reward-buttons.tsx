@@ -4,18 +4,21 @@ import { Pressable, Text, View } from 'react-native';
 import { useAuth } from '@/features/auth/auth-context';
 import { COLORS, FONTS } from '@/features/ui/theme';
 
+import { compactBox, useCompactPanels } from '../compact-panels';
+
 /** Le calendrier de l'Avent disparaît de l'accueil le 1er janvier 2027 à 8 h (heure de Paris). */
 const CALENDAR_END = Date.UTC(2027, 0, 1, 7);
 
 function PanelButton({ icon, title, text, route }: { icon: string; title: string; text: string; route: Href }) {
   const router = useRouter();
   const { player } = useAuth();
+  const compact = useCompactPanels();
   // Pas connecté à un compte : pas de récompenses.
   if (!player) return null;
 
   return (
     <Pressable
-      style={({ pressed }: { pressed: boolean }) => [styles.box, pressed && styles.pressed]}
+      style={({ pressed }: { pressed: boolean }) => [styles.box, compact && compactBox, pressed && styles.pressed]}
       onPress={() => router.push(route)}
       accessibilityRole="button"
     >
@@ -23,7 +26,7 @@ function PanelButton({ icon, title, text, route }: { icon: string; title: string
         <Text style={styles.icon}>{icon}</Text>
         <Text style={styles.title}>{title}</Text>
       </View>
-      <Text style={styles.text}>{text}</Text>
+      {!compact && <Text style={styles.text}>{text}</Text>}
     </Pressable>
   );
 }

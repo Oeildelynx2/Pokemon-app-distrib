@@ -4,19 +4,22 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { useAuth } from '@/features/auth/auth-context';
 import { COLORS, FONTS } from '@/features/ui/theme';
 
+import { compactBox, useCompactPanels } from '../compact-panels';
+
 const POKEBALL_IMAGE = require('../../../../assets/images/boutique/pokeball.png');
 
 /** Panneau « Boutique » (menu d'accueil, sous le journal de combat). */
 export function ShopButton() {
   const router = useRouter();
   const { player } = useAuth();
+  const compact = useCompactPanels();
 
   // Pas connecté à un compte : pas de boutique.
   if (!player) return null;
 
   return (
     <Pressable
-      style={({ pressed }: { pressed: boolean }) => [styles.box, pressed && styles.pressed]}
+      style={({ pressed }: { pressed: boolean }) => [styles.box, compact && compactBox, pressed && styles.pressed]}
       onPress={() => router.push('/boutique')}
       accessibilityRole="button"
     >
@@ -24,7 +27,7 @@ export function ShopButton() {
         <Image source={POKEBALL_IMAGE} style={styles.icon} />
         <Text style={styles.title}>Boutique</Text>
       </View>
-      <Text style={styles.text}>Ta Pokéball du jour et tes Pokémon</Text>
+      {!compact && <Text style={styles.text}>Ta Pokéball du jour et tes Pokémon</Text>}
     </Pressable>
   );
 }

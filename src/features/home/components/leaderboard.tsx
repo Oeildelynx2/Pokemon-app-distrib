@@ -8,6 +8,8 @@ import { fetchLeaderboard, type LeaderboardEntry } from '@/features/auth/leaderb
 import { useMessages } from '@/features/messages/messages-context';
 import { COLORS, FONTS } from '@/features/ui/theme';
 
+import { useCompactPanels } from '../compact-panels';
+
 // ---------------------------------------------------------------------
 // RÉGLAGES (à modifier ici)
 // ---------------------------------------------------------------------
@@ -22,6 +24,7 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 
 /** Classement des joueurs par ELO (menu d'accueil, à droite). */
 export function Leaderboard() {
+  const compact = useCompactPanels();
   const router = useRouter();
   const { player } = useAuth();
   const { openChat } = useMessages();
@@ -52,7 +55,7 @@ export function Leaderboard() {
   }, [player?.id, player?.elo]);
 
   return (
-    <View style={styles.box}>
+    <View style={[styles.box, compact && { width: undefined, alignSelf: 'stretch' as const }]}>
       <Text style={styles.title}>🏆 Classement</Text>
 
       {error && players === null ? (
