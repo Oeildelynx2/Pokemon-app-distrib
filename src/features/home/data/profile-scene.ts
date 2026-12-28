@@ -46,6 +46,41 @@ export const SCENE_TRAINERS: SceneItem[] = [
     ratio: 281 / 632,
     locked: true,
   },
+  {
+    id: 'joelle',
+    name: 'Infirmière Joëlle',
+    image: require('../../../../assets/images/profil/dresseur-joelle.png'),
+    ratio: 251 / 632,
+    locked: true,
+  },
+  {
+    id: 'jessie',
+    name: 'Jessie',
+    image: require('../../../../assets/images/profil/dresseur-jessie.png'),
+    ratio: 298 / 632,
+    locked: true,
+  },
+  {
+    id: 'james',
+    name: 'James',
+    image: require('../../../../assets/images/profil/dresseur-james.png'),
+    ratio: 227 / 632,
+    locked: true,
+  },
+  {
+    id: 'jessie-james',
+    name: 'Team Rocket',
+    image: require('../../../../assets/images/profil/dresseur-jessie-james.png'),
+    ratio: 477 / 632,
+    locked: true,
+  },
+  {
+    id: 'giovanni',
+    name: 'Giovanni',
+    image: require('../../../../assets/images/profil/dresseur-giovanni.png'),
+    ratio: 501 / 632,
+    locked: true,
+  },
 ];
 
 export const SCENE_POKEMON: SceneItem[] = [

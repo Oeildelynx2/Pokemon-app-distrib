@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/features/auth/auth-context';
@@ -23,32 +23,42 @@ const SIDE_PLAYERS_MIN_WIDTH = 800;
 const SIDE_RANKING_MIN_WIDTH = 1000;
 
 // ---------------------------------------------------------------------
-// RÉDUCTION AUTOMATIQUE (zoom, petit écran d'ordinateur, tablette)
-// L'accueil en grand (panneaux à gauche, classement à droite) a besoin d'environ
-// cette place. Si la fenêtre est plus petite (ou zoomée), tout l'accueil est
-// réduit d'un coup, pour que les panneaux ne se chevauchent pas et restent visibles.
+// TAILLE DE L'ACCUEIL (ordinateur, tablette, téléphone à l'horizontale)
+// L'accueil est dessiné sur une « page » de cette taille, puis agrandi ou réduit
+// pour remplir la fenêtre. Il a donc toujours le même aspect, quel que soit le zoom :
+// en zoomant plus, les panneaux deviennent plus petits au lieu de se chevaucher.
+// Plus ces nombres sont petits, plus les panneaux et les textes paraissent grands.
 // ---------------------------------------------------------------------
-const DESIGN_WIDTH = 1850;
-const DESIGN_HEIGHT = 1000;
-/** On ne réduit jamais plus que ça (sinon le texte devient illisible). */
-const MIN_SCALE = 0.35;
+const DESIGN_WIDTH = 1700;
+const DESIGN_HEIGHT = 850;
+/** Réduction minimale (fenêtre minuscule). */
+const MIN_SCALE = 0.15;
+
+/** Écran tactile (téléphone, tablette) : on peut faire défiler l'accueil vers le bas. */
+function isTouchScreen() {
+  if (Platform.OS !== 'web') return true;
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(pointer: coarse)').matches;
+}
 
 /** Accueil : le titre du jeu, le bouton Jouer et l'état du compte en haut. */
 export default function HomeScreen() {
   const router = useRouter();
   const { player } = useAuth();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  // Écran assez large pour les panneaux sur les côtés : on réduit tout si la place manque.
-  // (Téléphone en portrait : pas de réduction, les panneaux sont les uns sous les autres.)
   // Téléphone en vertical (ou fenêtre étroite et haute) : disposition en deux colonnes, plus bas.
   const portrait = windowWidth < SIDE_PLAYERS_MIN_WIDTH && windowHeight >= windowWidth;
-  const scale =
-    !portrait
-      ? Math.max(MIN_SCALE, Math.min(1, windowWidth / DESIGN_WIDTH, windowHeight / DESIGN_HEIGHT))
-      : 1;
-  // Taille « virtuelle » de l'accueil avant réduction
+  // Téléphone / tablette à l'horizontale : comme sur ordinateur, à la largeur de l'écran,
+  // et on fait défiler vers le bas si c'est plus haut que l'écran.
+  const scrollDown = !portrait && isTouchScreen();
+  const scale = portrait
+    ? 1
+    : scrollDown
+      ? windowWidth / DESIGN_WIDTH
+      : Math.max(MIN_SCALE, Math.min(windowWidth / DESIGN_WIDTH, windowHeight / DESIGN_HEIGHT));
+  // Taille de la « page » avant agrandissement / réduction
   const width = windowWidth / scale;
-  const height = windowHeight / scale;
+  const height = scrollDown ? Math.max(DESIGN_HEIGHT, windowHeight / scale) : windowHeight / scale;
   // Grand écran : joueurs connectés à gauche. Petit écran : sous le titre, au-dessus des boutons.
   const playersOnSide = width >= SIDE_PLAYERS_MIN_WIDTH;
   const rankingOnSide = width >= SIDE_RANKING_MIN_WIDTH;
@@ -148,6 +158,7 @@ export default function HomeScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <ScrollView contentContainerStyle={styles.portraitContent}>
+          <AccountBar />
           <Text
             style={[styles.title, { fontSize: titleSize, lineHeight: Math.round(titleSize * 1.1) }]}
             accessibilityRole="header"
@@ -168,34 +179,28 @@ export default function HomeScreen() {
                 <InstallAppButton />
               </View>
 
-              <View style={styles.portraitColumn}>
-                <AccountBar />
-                {renderButtons(true)}
-                <Leaderboard />
-              </View>
+              <View style={styles.portraitColumn}>{renderButtons(true)}</View>
             </View>
+
+            {/* Classement : en bas, sous les panneaux */}
+            <Leaderboard />
           </CompactPanelsContext.Provider>
         </ScrollView>
       </SafeAreaView>
     );
   }
 
-  return (
-    <SafeAreaView style={styles.container}>
+  const page = (
       <View
-        style={
-          scale < 1
-            ? {
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width,
-                height,
-                transform: [{ scale }],
-                transformOrigin: 'top left',
-              }
-            : { flex: 1 }
-        }
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width,
+          height,
+          transform: [{ scale }],
+          transformOrigin: 'top left',
+        }}
       >
       <AccountBar />
 
@@ -251,6 +256,17 @@ export default function HomeScreen() {
         </View>
       )}
       </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {scrollDown ? (
+        <ScrollView>
+          <View style={{ width: windowWidth, height: height * scale }}>{page}</View>
+        </ScrollView>
+      ) : (
+        page
+      )}
     </SafeAreaView>
   );
 }

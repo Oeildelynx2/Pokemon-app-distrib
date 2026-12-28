@@ -15,8 +15,8 @@ export type CardSkin = {
   name: string;
   /** prix en pièces ; null = pas en vente (seulement dans les boosters) */
   price: number | null;
-  /** booster où la carte peut sortir : 'sl' (Soleil et Lune) ou 'pocket' */
-  booster: BoosterType;
+  /** booster où la carte peut sortir : 'sl' (Soleil et Lune) ou 'pocket' ; null = récompense de quête */
+  booster: BoosterType | null;
   image: unknown;
   /** Outils en or : le milieu de la carte (sans texte), affiché quand l'Outil est attaché */
   frameImage?: unknown;
@@ -302,6 +302,24 @@ export const CARD_SKINS: CardSkin[] = [
     price: null,
     booster: 'pocket',
     image: require('../../../assets/images/skins/sulfura-pocket-fullart.png'),
+  },
+  // ---- Récompense de la quête « Débloquer les 151 Pokémon » ----
+  // ⚠️ cardId : à mettre le même id que dans la carte quand elle sera codée (même chose dans server/skins.js).
+  {
+    id: 'lunala-gx-gold',
+    cardId: 'lunalagx-001',
+    name: 'Lunala GX (Or)',
+    price: null,
+    booster: null,
+    image: require('../../../assets/images/skins/lunala-gx-gold-fullart.png'),
+  },
+  {
+    id: 'solgaleo-gx-gold',
+    cardId: 'solgaleogx-001',
+    name: 'Solgaleo GX (Or)',
+    price: null,
+    booster: null,
+    image: require('../../../assets/images/skins/solgaleo-gx-gold-fullart.png'),
   },
 ];
 

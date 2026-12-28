@@ -8,7 +8,7 @@
  * price : null = pas en vente (seulement dans les boosters).
  */
 const SKINS = [
-  { id: 'margie-fullart', cardId: 'margie-001', name: 'Margie (Full Art)', price: 200, booster: 'sl' },
+  { id: 'margie-fullart', cardId: 'margie-001', name: 'Margie (Full Art)', price: 0, booster: 'sl' },
   { id: 'kiawe-fullart', cardId: 'kiawe-001', name: 'Kiawe (Full Art)', price: 200, booster: 'sl' },
   { id: 'nephie-fullart', cardId: 'nephie-001', name: 'Néphie (Full Art)', price: 200, booster: 'sl' },
   { id: 'flo-fullart', cardId: 'flo-001', name: 'Flo (Full Art)', price: 200, booster: 'sl' },
@@ -22,7 +22,7 @@ const SKINS = [
   { id: 'lougaroc-diurne-gx-fullart', cardId: 'lougarocgx-001', name: 'Lougaroc GX Diurne (Full Art)', price: 200, booster: 'sl' },
   { id: 'marshadow-gx-fullart', cardId: 'marshadowgx-001', name: 'Marshadow GX (Full Art)', price: 200, booster: 'sl' },
   { id: 'grotadmorv-gx-fullart', cardId: 'grotadmorvdalolagx-001', name: 'Grotadmorv d\'Alola GX (Full Art)', price: 200, booster: 'sl' },
-  { id: 'darkrai-gx-fullart', cardId: 'darkraigx-001', name: 'Darkrai GX (Full Art)', price: 0, booster: 'sl' },
+  { id: 'darkrai-gx-fullart', cardId: 'darkraigx-001', name: 'Darkrai GX (Full Art)', price: 200, booster: 'sl' },
   { id: 'boumata-gx-fullart', cardId: 'boumatagx-001', name: 'Boumata GX (Full Art)', price: 200, booster: 'sl' },
   { id: 'feunard-alola-gx-fullart', cardId: 'feunarddalolagx-001', name: 'Feunard d\'Alola GX (Full Art)', price: 200, booster: 'sl' },
   { id: 'lucanon-gx-fullart', cardId: 'lucanongx-001', name: 'Lucanon GX (Full Art)', price: 200, booster: 'sl' },
@@ -35,7 +35,7 @@ const SKINS = [
   { id: 'bandeauchoix-fullart', cardId: 'bandeauchoix-001', name: 'Bandeau Choix (Gold)', price: 200, booster: 'sl' },
   { id: 'cordesortie-fullart', cardId: 'corde_sortie-001', name: 'Corde Sortie (Gold)', price: 200, booster: 'sl' },
   { id: 'superrappel-fullart', cardId: 'rappel-002', name: 'Super Rappel (Gold)', price: 200, booster: 'sl' },
-  { id: 'skateboard-fullart', cardId: 'skateboard-001', name: 'Skateboard Évasion (Gold)', price: 0, booster: 'sl' },
+  { id: 'skateboard-fullart', cardId: 'skateboard-001', name: 'Skateboard Évasion (Gold)', price: 200, booster: 'sl' },
   // ---- Booster Pocket : seulement dans les boosters (pas en vente) ----
   { id: 'giovanni-pocket', cardId: 'giovannitcg-001', name: 'Giovanni (Pocket)', price: null, booster: 'pocket' },
   { id: 'morgane-pocket', cardId: 'morganetcg-001', name: 'Morgane (Pocket)', price: null, booster: 'pocket' },
@@ -43,6 +43,10 @@ const SKINS = [
   { id: 'artikodin-pocket', cardId: 'artikodinextcg-001', name: 'Artikodin ex (Pocket)', price: null, booster: 'pocket' },
   { id: 'electhor-pocket', cardId: 'electhorextcg-001', name: 'Électhor ex (Pocket)', price: null, booster: 'pocket' },
   { id: 'sulfura-pocket', cardId: 'sulfuraex-001', name: 'Sulfura ex (Pocket)', price: null, booster: 'pocket' },
+  // ---- Récompense de la quête « Débloquer les 151 Pokémon » (ni en vente, ni dans les boosters) ----
+  // ⚠️ cardId : à mettre le même id que dans la carte quand elle sera codée.
+  { id: 'lunala-gx-gold', cardId: 'lunalagx-001', name: 'Lunala GX (Or)', price: null, booster: null },
+  { id: 'solgaleo-gx-gold', cardId: 'solgaleogx-001', name: 'Solgaleo GX (Or)', price: null, booster: null },
 ];
 
 const SKIN_PREFIX = 'skin:';

@@ -56,8 +56,31 @@ const MONTHLY_QUEST = { id: 'monthly-wins', title: 'Gagner 5 combats en ligne', 
  * count : combien de Pokémon de Kanto il faut avoir (ids : liste précise, sinon tous).
  */
 const SPECIAL_QUESTS = [
-  { id: 'special-pokedex', title: 'Compléter le Pokédex', target: KANTO.length, trainers: ['pierre', 'ondine'] },
   { id: 'special-pikachu', title: 'Débloquer Pikachu', target: 1, pokemon: [kantoId(25)], trainers: ['sacha'] },
+  { id: 'special-onix', title: 'Débloquer Onix', target: 1, pokemon: [kantoId(95)], trainers: ['pierre'] },
+  { id: 'special-stari', title: 'Débloquer Stari', target: 1, pokemon: [kantoId(120)], trainers: ['ondine'] },
+  {
+    id: 'special-leveinard',
+    title: 'Débloquer Leveinard',
+    target: 1,
+    pokemon: [kantoId(113)],
+    trainers: ['joelle'],
+  },
+  {
+    id: 'special-rocket',
+    title: 'Débloquer Miaouss, Smogo et Abo',
+    target: 3,
+    pokemon: [kantoId(52), kantoId(109), kantoId(23)],
+    trainers: ['jessie', 'james', 'jessie-james'],
+  },
+  { id: 'special-persian', title: 'Débloquer Persian', target: 1, pokemon: [kantoId(53)], trainers: ['giovanni'] },
+  // Les 151 Pokémon : Lunala GX et Solgaleo GX en or (cartes spéciales, voir skins.js)
+  {
+    id: 'special-pokedex-or',
+    title: 'Débloquer les 151 Pokémon',
+    target: KANTO.length,
+    skins: ['lunala-gx-gold', 'solgaleo-gx-gold'],
+  },
 ];
 
 /** Classé : récompense quand le joueur passe un palier d'ELO (une seule fois par palier). */
@@ -208,6 +231,16 @@ async function giveReward(connection, playerId, reward) {
     return { trainers: reward.trainers };
   }
 
+  if (reward.skins) {
+    for (const skinId of reward.skins) {
+      await connection.execute('INSERT IGNORE INTO player_collection (player_id, pokemon_id) VALUES (?, ?)', [
+        playerId,
+        SKIN_PREFIX + skinId,
+      ]);
+    }
+    return { skins: reward.skins };
+  }
+
   if (reward.booster) {
     const ownedSkins = new Set(
       [...owned].filter((id) => id.startsWith(SKIN_PREFIX)).map((id) => id.slice(SKIN_PREFIX.length))
@@ -328,6 +361,7 @@ async function rewardsState(pool, playerId) {
       done: count >= quest.target,
       claimed: claimed.has(`q:${quest.id}`),
       trainers: quest.trainers,
+      skins: quest.skins,
     };
   });
 
@@ -438,7 +472,7 @@ function registerRewardRoutes(app, pool, requireAuth) {
       }
       const special = state.quests.special.find((quest) => quest.id === questId);
       if (special) {
-        return claim(req, res, next, `q:${special.id}`, { trainers: special.trainers }, async () =>
+        return claim(req, res, next, `q:${special.id}`, { trainers: special.trainers, skins: special.skins }, async () =>
           special.done ? null : 'Quête pas encore terminée.'
         );
       }

@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'rea
 import { findSceneItem, SCENE_TRAINERS } from '@/features/home/data/profile-scene';
 
 import { Coins } from '@/features/shop/coin';
-import { BOOSTER_INFO, type BoosterType } from '@/features/shop/skins';
+import { BOOSTER_INFO, CARD_SKIN_BY_ID, type BoosterType } from '@/features/shop/skins';
 import { COLORS, FONTS } from '@/features/ui/theme';
 
 import { claimQuest, type Quest } from './api';
@@ -21,6 +21,11 @@ import { timeUntil, useRewards } from './use-rewards';
 
 const BOOSTER_CHOICE_HEIGHT = 130;
 const TRAINER_HEIGHT = 70;
+
+/** « A », « A et B », « A, B et C » */
+function joinNames(names: string[]) {
+  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
+}
 
 export default function QuestsScreen() {
   const { state, error, busy, claim, reveal, closeReveal } = useRewards();
@@ -177,8 +182,9 @@ export default function QuestsScreen() {
                     </>
                   )}
                   <Text style={screenStyles.small}>
-                    Débloque {(quest.trainers ?? []).map((id) => findSceneItem(SCENE_TRAINERS, id)?.name ?? id).join(' et ')}{' '}
-                    pour ta scène de profil
+                    {quest.skins?.length
+                      ? `Débloque les cartes ${joinNames(quest.skins.map((id: string) => CARD_SKIN_BY_ID.get(id)?.name ?? id))}`
+                      : `Débloque ${joinNames((quest.trainers ?? []).map((id: string) => findSceneItem(SCENE_TRAINERS, id)?.name ?? id))} pour ta scène de profil`}
                   </Text>
                 </View>
                 <View style={styles.trainerRow}>
@@ -193,6 +199,17 @@ export default function QuestsScreen() {
                           width: TRAINER_HEIGHT * (trainer.ratio ?? 0.5),
                           opacity: quest.claimed ? 1 : 0.85,
                         }}
+                        resizeMode="contain"
+                      />
+                    ) : null;
+                  })}
+                  {(quest.skins ?? []).map((id: string) => {
+                    const skin = CARD_SKIN_BY_ID.get(id);
+                    return skin ? (
+                      <Image
+                        key={id}
+                        source={skin.image as never}
+                        style={{ height: TRAINER_HEIGHT, width: TRAINER_HEIGHT * 0.72, borderRadius: 4 }}
                         resizeMode="contain"
                       />
                     ) : null;

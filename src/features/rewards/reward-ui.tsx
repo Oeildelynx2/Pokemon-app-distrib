@@ -150,6 +150,27 @@ export function RewardReveal({ result, onClose }: { result: RewardResult | null;
                   <Text style={styles.text}>Nouveau dresseur pour ta scène de profil !</Text>
                 </>
               )}
+              {result.skins && result.skins.length > 0 && (
+                <>
+                  <View style={{ flexDirection: 'row', gap: 12 }}>
+                    {result.skins.map((id) => {
+                      const card = CARD_SKIN_BY_ID.get(id);
+                      return card ? (
+                        <Image
+                          key={id}
+                          source={card.image as never}
+                          style={{ width: 150, height: 150 * 1.4, borderRadius: 8 }}
+                          resizeMode="stretch"
+                        />
+                      ) : null;
+                    })}
+                  </View>
+                  <Text style={styles.title}>
+                    {result.skins.map((id) => CARD_SKIN_BY_ID.get(id)?.name ?? id).join(' et ')}
+                  </Text>
+                  <Text style={styles.text}>Nouvelles cartes spéciales !</Text>
+                </>
+              )}
               {!skin && !pokemon && result.coins ? (
                 <>
                   <Coins amount={result.coins} size={54} />

@@ -15,6 +15,8 @@ export type RewardResult = {
   skinId?: string;
   /** dresseurs débloqués pour la scène du profil */
   trainers?: string[];
+  /** cartes spéciales gagnées avec une quête */
+  skins?: string[];
 };
 
 export type CalendarDay = {
@@ -37,6 +39,8 @@ export type Quest = {
   target?: number;
   /** quêtes spéciales : dresseurs débloqués */
   trainers?: string[];
+  /** quêtes spéciales : cartes spéciales gagnées */
+  skins?: string[];
 };
 
 export type RankedTier = { elo: number; coins: number; reached: boolean; claimed: boolean };

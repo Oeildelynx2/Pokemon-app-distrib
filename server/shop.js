@@ -105,7 +105,7 @@ async function getSkinIds(pool, playerId) {
 
 /** Le joueur possède-t-il ce Pokémon de la scène ? (les images de base restent libres) */
 /** Dresseurs de la scène du profil à débloquer (avec les quêtes spéciales, voir rewards.js). */
-const LOCKED_TRAINERS = ['pierre', 'ondine', 'sacha'];
+const LOCKED_TRAINERS = ['pierre', 'ondine', 'sacha', 'joelle', 'jessie', 'james', 'jessie-james', 'giovanni'];
 const TRAINER_PREFIX = 'trainer:';
 
 async function ownsSceneTrainer(pool, playerId, trainerId) {
